@@ -1,0 +1,11 @@
+{
+  "photos": [
+    { "name": "room", "master": "room", "ratio": "16:9", "width": 2688, "widths": [900, 1400, 1800, 2688], "position": "right", "quality": 66 },
+    { "name": "room-tall", "master": "room-tall", "ratio": "9:16", "width": 1440, "widths": [480, 800, 1100, 1440], "quality": 58 },
+    { "name": "bench", "master": "bench", "ratio": "3:2", "width": 2048, "widths": [700, 1200, 1600, 2048], "quality": 58 },
+    { "name": "drawer", "master": "drawer", "ratio": "4:5", "width": 1200, "widths": [480, 800, 1200], "quality": 56 },
+    { "name": "cup", "master": "cup", "ratio": "3:4", "width": 1400, "widths": [480, 800, 1400], "quality": 58 },
+    { "name": "blind", "master": "blind", "ratio": "2:3", "width": 1200, "widths": [480, 800, 1200], "quality": 54 },
+    { "name": "door", "master": "door", "ratio": "4:5", "width": 1792, "widths": [600, 1200, 1792], "quality": 56 }
+  ]
+}

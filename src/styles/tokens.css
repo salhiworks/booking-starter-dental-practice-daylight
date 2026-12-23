@@ -1,0 +1,75 @@
+/* Every value this design uses. The page's own CSS (site.css) and the booking sheet (booking.css) read them;
+   --accent and its three derived tones are set at run time from the owner's colour (src/lib/accent.ts). */
+:root {
+  /* Page: a pale room, ink lettering, one warm light */
+  --paper: #f1f3f2; /* porcelain: the wall */
+  --raised: #fbfcfb;
+  --sky: #dce6ea; /* the same wall in shade */
+  --ink: #172b4d; /* headings, buttons, the evening section */
+  --soft: #2f415f; /* reading text: 9:1 on porcelain */
+  --muted: #4d5d77; /* small text: 5.9:1 on porcelain, 5.2:1 on sky */
+  --line: rgb(23 43 77 / 0.16);
+  --dark: #172b4d;
+  --on-dark: #f1f3f2;
+  --on-dark-muted: #b9c6d6;
+  --danger: #a3271b;
+
+  --accent: #ffb38a; /* window light: owner-editable */
+  --on-accent: #172b4d;
+  --accent-ink: #7a5642;
+  --accent-light: #ffb38a;
+
+  /* Type */
+  --font-display: 'Wix Madefor Display Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-text: 'Wix Madefor Text Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-label: var(--font-text);
+
+  /* Shape and rhythm */
+  --radius: 0px;
+  --radius-lg: 0px;
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --head: 4.5rem; /* the header's height */
+
+  /* The light (src/lib/useDaylight.ts sets these from the practice's clock; these are first light) */
+  --sun-x: 0;
+  --sun-skew: -9deg;
+  --sun-width: 1.12;
+  --sun-drop: 0;
+  --sun-warm: 0.95;
+
+  /* The booking sheet (booking.css reads only these) */
+  --bk-bg: var(--paper);
+  --bk-ink: var(--ink);
+  --bk-soft: var(--soft);
+  --bk-muted: var(--muted);
+  --bk-line: var(--line);
+  --bk-line-strong: #6c7a90; /* borders of inputs: 3:1 or more on --bk-field */
+  --bk-field: var(--raised);
+  --bk-wash: color-mix(in srgb, var(--accent) 22%, transparent);
+  --bk-accent: var(--accent);
+  --bk-on-accent: var(--on-accent);
+  --bk-accent-ink: var(--ink);
+  --bk-danger: var(--danger);
+  --bk-head-bg: var(--bk-bg);
+  --bk-head-ink: var(--bk-ink);
+  --bk-head-line: var(--bk-line);
+  --bk-summary-bg: var(--sky);
+  --bk-summary-ink: var(--bk-ink);
+  --bk-summary-muted: var(--bk-muted);
+  --bk-summary-line: var(--bk-line);
+  --bk-veil: rgb(23 43 77 / 0.6);
+  --bk-radius: var(--radius);
+  --bk-radius-lg: var(--radius-lg);
+  --bk-day-radius: var(--radius);
+  --bk-title-font: var(--font-display);
+  --bk-title-weight: 500;
+  --bk-title-tracking: -0.03em;
+  --bk-title-case: none;
+  --bk-label-font: var(--font-label);
+  --bk-label-weight: 500;
+  --bk-label-size: 0.8125rem;
+  --bk-label-case: none;
+  --bk-label-tracking: 0;
+  --bk-aside: 34%; /* split layout: the brand pane's width */
+}

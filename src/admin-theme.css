@@ -1,0 +1,5 @@
+/* The packaged dashboard keeps its own design; the site brings only its accent, per appearance
+   (INTEGRATION.md §10). Text on it must read at 4.5:1 or more in both. */
+/* Light: ink on white, so the buttons read as the site's lettering. Dark: the window light, carrying ink text. */
+:root .pbe-admin[data-mode='light'] { --pbe-accent: #172b4d; --pbe-accent-text: #ffffff; }
+:root .pbe-admin[data-mode='dark'] { --pbe-accent: #ffb38a; --pbe-accent-text: #172b4d; }

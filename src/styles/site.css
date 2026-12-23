@@ -1,0 +1,323 @@
+/* Marlow & Finch: a pale room, ink lettering painted on its walls, one patch of window light. */
+body { background: transparent; }
+#root { position: relative; }
+.em { font-style: normal; color: color-mix(in srgb, var(--ink) 58%, var(--sky)); }
+.big, .mid, .hero__title, .top__name, .fee__price, .fee__name, .moment__n, .moment__title, .talk, .worried h2, .pane__when, .next__when, .foot__line, .asked dt {
+  font-family: var(--font-display); color: var(--ink);
+}
+.big { font-size: clamp(2.75rem, 1.2rem + 6vw, 7.25rem); line-height: 0.94; letter-spacing: -0.05em; font-weight: 500; margin-inline-start: -0.04em; }
+.mid { font-size: clamp(2rem, 1.2rem + 2.9vw, 4rem); line-height: 1; letter-spacing: -0.045em; font-weight: 500; }
+.arrow { flex: none; overflow: visible; transition: transform 0.35s var(--ease); }
+a:hover > .arrow, a:hover .next__go .arrow, .next:hover .arrow { transform: translateX(0.4rem); }
+
+/* ── Daylight ─────────────────────────────────────────────────────────────────────────────────────────────
+   A sash window's light on a wall. The vertical edges stay vertical and the horizontals slope away from the window
+   (skewY), as they do on a real wall. Sizes are in cq units: of the photograph on the first screen, of the window
+   on the page. Transform and opacity only. */
+.daylight { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+.daylight--page { position: fixed; z-index: -1; }
+.daylight__throw {
+  --from: 9cqw; --reach: 34cqw; --drop: 9cqh; /* where the day starts, how far the patch travels, how much lower it is at noon */
+  position: absolute; top: 9cqh; left: var(--from); width: 37cqw; height: 62cqh;
+  transform-origin: 100% 0; will-change: transform; backface-visibility: hidden;
+  transform: translate3d(calc(var(--sun-x) * var(--reach)), calc(var(--sun-drop) * var(--drop)), 0) skewY(var(--sun-skew)) scaleX(var(--sun-width));
+}
+.daylight--page .daylight__throw { --from: 30cqw; --reach: 26cqw; top: 14cqh; height: 78cqh; width: 40cqw; }
+[data-sun='rising'] .daylight__throw { transition: transform 5s cubic-bezier(0.3, 0.1, 0.15, 1); }
+[data-sun='drifting'] .daylight__throw { transition: transform 60s linear; }
+.daylight__panes, .daylight__warmth {
+  position: absolute; inset: 0; background: #fff; opacity: var(--lit); animation: cloud 19s ease-in-out infinite alternate;
+  -webkit-mask: var(--across), var(--down); mask: var(--across), var(--down); -webkit-mask-composite: source-in; mask-composite: intersect;
+  --across: linear-gradient(90deg, #000 0 31%, #0000 31.8% 34%, #000 34.8% 65.2%, #0000 66% 68.2%, #000 69% 100%);
+  --down: linear-gradient(#000 0 22.6%, #0000 23.1% 24.6%, #000 25.1% 47.4%, #0000 47.9% 52%, #000 52.5% 74.4%, #0000 74.9% 76.4%, #000 76.9% 100%);
+}
+.daylight__panes { filter: blur(4px); --lit: 0.62; }
+.daylight__warmth { background: var(--accent); filter: blur(6px); --lit: calc(var(--sun-warm) * 0.36); }
+/* On the plain page the light is fainter and softer, so it never competes with the words that cross it. */
+.daylight--page .daylight__panes { --lit: 0.9; filter: blur(9px); }
+.daylight--page .daylight__warmth { --lit: calc(var(--sun-warm) * 0.2); filter: blur(12px); }
+/* A thin cloud, now and then. */
+@keyframes cloud { 0%, 55% { opacity: var(--lit); } 100% { opacity: calc(var(--lit) * 0.72); } }
+@supports not ((mask-composite: intersect) or (-webkit-mask-composite: source-in)) { .daylight { display: none; } }
+
+/* The Live Demo only: its floating bar needs a strip of its own, so the first screen ends just above it. */
+:root { --screen: 100svh; }
+:root:has(.bdock) { --screen: calc(100svh - 4.75rem); }
+
+/* ── Header ── */
+.top {
+  position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; height: var(--head); padding-inline-start: var(--gutter);
+  color: var(--ink); transition: background-color 0.25s;
+}
+.top.is-scrolled, .top.is-open { background: var(--paper); box-shadow: 0 1px 0 var(--line); }
+.top__name { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.035em; text-decoration: none; white-space: nowrap; }
+.top__name img { height: 2.25rem; width: auto; }
+.top__nav { margin-inline-start: clamp(1.5rem, 3.2vw, 3.5rem); }
+.top__nav ul { display: flex; gap: clamp(1rem, 1.8vw, 1.9rem); }
+.top__nav a { display: block; padding: 0.75rem 0; font-size: 0.9375rem; font-weight: 500; text-decoration: none; }
+.top__nav a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+.top__book {
+  display: grid; place-items: center; align-self: stretch; margin-inline-start: auto; padding-inline: clamp(1.25rem, 2.4vw, 2.25rem);
+  background: var(--ink); color: var(--on-dark); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s;
+}
+.top__book:hover { background: var(--accent); color: var(--on-accent); }
+.top__menu { display: none; }
+.menu { position: absolute; inset: 100% 0 auto; background: var(--paper); border-bottom: 1px solid var(--line); }
+
+/* ── First screen: the room in layers (RoomScene.tsx) ── */
+.hero { position: relative; display: flex; flex-direction: column; min-height: max(30rem, var(--screen)); overflow: hidden; background: #dce2e8; color: var(--ink); isolation: isolate; }
+.scene { position: absolute; inset: 0; container-type: size; pointer-events: none; --wall: url('/light/room-wall.webp'); --shape: 1.7778; }
+/* The photograph covers the screen from its bottom right corner. On squarer windows the room slides to the right, past
+   the frame, so the chair never stands in front of more than the edge of a letter. */
+.scene__room { position: absolute; bottom: 0; right: calc(-1 * max(0px, 71cqh - 43cqw)); width: max(100cqw, 100cqh * var(--shape)); height: max(100cqh, 100cqw / var(--shape)); }
+.scene img { width: 100%; height: 100%; object-fit: cover; }
+.scene .daylight { -webkit-mask: var(--wall) 0 0 / 100% 100% no-repeat; mask: var(--wall) 0 0 / 100% 100% no-repeat; }
+/* Only the chair's side of the room comes forward. The skirting board, the window and everything under the text stay behind it. */
+.scene--front { z-index: 2; clip-path: inset(0); }
+.scene--front .scene__room { clip-path: inset(0 0 0 55%); }
+.scene--front .scene__room { -webkit-mask: linear-gradient(#000 0 0), var(--wall) 0 0 / 100% 100% no-repeat; mask: linear-gradient(#000 0 0), var(--wall) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: xor; mask-composite: exclude; }
+.scene.is-own-wide { --wall: linear-gradient(#000 60%, #0000 78%); }
+.scene--front.is-own-wide { display: none; }
+/* The text keeps to the wall: the skirting board starts 21% up the photograph, and 5.25rem of that is the ribbon. */
+.hero__wall {
+  position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: calc(var(--head) + 0.25rem) var(--gutter) calc(max(var(--screen), 56.25vw) * 0.215 - 5.25rem);
+}
+.hero__title {
+  max-width: 4.95em; margin-inline-start: -0.055em; font-size: clamp(3.5rem, min(11.4vw, 0.196 * var(--screen)), 14rem); line-height: 0.88; letter-spacing: -0.06em; word-spacing: 0.04em; font-weight: 500;
+  text-wrap: wrap; mix-blend-mode: multiply;
+}
+.hero__intro { max-width: 37ch; text-wrap: balance; margin-top: clamp(1.25rem, 3.4svh, 2.5rem); font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.375rem); line-height: 1.45; color: var(--ink); }
+@media (min-width: 900px) and (max-height: 720px) {
+  .hero__title { font-size: clamp(3.5rem, min(11.4vw, 0.16 * var(--screen)), 14rem); }
+  .hero__intro { margin-top: 1rem; font-size: 1.0625rem; }
+}
+.next {
+  position: relative; z-index: 3; display: flex; align-items: center; gap: 0.35rem 1.5rem; min-height: 5.25rem; padding: 0.75rem var(--gutter);
+  background: var(--accent); color: var(--on-accent); text-decoration: none;
+}
+.next__label { font-size: 1.0625rem; }
+.next__when { font-size: clamp(1.625rem, 1.2rem + 1.3vw, 2.375rem); letter-spacing: -0.04em; font-weight: 600; line-height: 1.1; color: inherit; font-variant-numeric: tabular-nums; }
+.next__go { display: inline-flex; align-items: center; gap: 0.75rem; margin-inline-start: auto; font-weight: 600; font-size: 1.0625rem; white-space: nowrap; }
+
+/* ── First visit: the ruler ── */
+.first { padding: clamp(5rem, 10vw, 10rem) var(--gutter) clamp(4rem, 8vw, 8rem); }
+.first .big { max-width: 9em; }
+.moment__n { display: block; font-variant-numeric: tabular-nums; letter-spacing: -0.06em; font-weight: 500; line-height: 0.85; }
+.moment__title { font-weight: 600; letter-spacing: -0.025em; font-size: 1.375rem; line-height: 1.15; }
+.moment__text { font-size: 1rem; line-height: 1.5; margin-top: 0.35rem; }
+.ruler__bar { position: relative; background: var(--sky); }
+.ruler__bar i { position: absolute; background: var(--ink); }
+.ruler__shade { position: absolute; background: var(--accent); }
+.ruler__key { display: flex; align-items: center; gap: 0.75rem; font-size: 1rem; }
+.ruler__key span { flex: none; width: 2.25rem; height: 1rem; background: var(--accent); }
+
+/* ── Fees: the price board ── */
+.fees { padding: clamp(3rem, 6vw, 6rem) 0 clamp(5rem, 9vw, 9rem); }
+.fees__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; padding-inline: var(--gutter); margin-bottom: clamp(2rem, 4vw, 4rem); }
+.fees__head p { max-width: 30ch; font-size: 1.125rem; padding-bottom: 0.4rem; }
+.fees > .skeleton { margin-inline: var(--gutter); height: 40rem; }
+.fees > .notice { margin-inline: var(--gutter); }
+.board { border-bottom: 1px solid var(--ink); }
+.fee {
+  position: relative; display: grid; grid-template-columns: 27% minmax(0, 1fr) 7rem 6rem; align-items: center; column-gap: 2rem;
+  padding: 1.1rem var(--gutter) 1.35rem; border-top: 1px solid var(--ink); text-decoration: none; overflow: hidden; isolation: isolate;
+}
+.fee::before { content: ''; position: absolute; z-index: -1; inset: -40% 0; background: var(--accent); transform: translateX(-130%) skewX(-14deg); transition: transform 0.55s var(--ease); }
+.fee:hover::before, .fee:focus-visible::before { transform: skewX(-14deg) scaleX(1.2); }
+.fee:focus-visible { outline-offset: -4px; }
+.fee__price { font-size: clamp(4rem, 8.6vw, 9.5rem); line-height: 0.9; letter-spacing: -0.07em; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fee__price small { font-size: 0.24em; letter-spacing: -0.02em; vertical-align: 0.2em; }
+.fee__name { display: block; font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 600; }
+.fee__text { display: block; max-width: 52ch; margin-top: 0.4rem; color: var(--soft); }
+.fee__length { font-size: 1.125rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fee__book { justify-self: end; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+.fee:hover .fee__text { color: var(--ink); }
+
+/* ── Worried: a conversation on the light ── */
+.worried { position: relative; padding: clamp(4rem, 8vw, 8rem) var(--gutter) clamp(12rem, 26vw, 27rem); background: var(--accent); color: var(--on-accent); }
+.worried h2 { font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); font-weight: 600; letter-spacing: -0.03em; color: inherit; }
+.talk { margin-top: clamp(2rem, 4vw, 3.5rem); font-size: clamp(2rem, 1rem + 3.7vw, 5rem); line-height: 1; letter-spacing: -0.05em; font-weight: 500; color: inherit; }
+.talk__pair + .talk__pair { margin-top: clamp(1.75rem, 3.4vw, 3.5rem); }
+.talk dt { color: color-mix(in srgb, var(--on-accent) 72%, var(--accent)); }
+.talk dd { margin-inline-start: clamp(1.5rem, 16vw, 18rem); margin-top: 0.12em; text-wrap: balance; }
+.talk__offer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; margin-top: clamp(3rem, 6vw, 6rem); }
+.talk__offer p { max-width: 24ch; font-size: 1.25rem; line-height: 1.35; }
+.line-link { display: inline-flex; align-items: center; gap: 1.5rem; padding: 0.9rem 0; border-bottom: 2px solid currentColor; font-size: 1.25rem; font-weight: 600; text-decoration: none; }
+.line-link small { display: block; font-size: 1rem; font-weight: 400; }
+
+/* ── The room ── (no background of its own: the page's light falls on the wall under the bench) */
+.room { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 1.5rem; padding: 0 var(--gutter) clamp(5rem, 9vw, 9rem) 0; }
+.room figcaption { margin-top: 0.85rem; font-size: 1rem; color: var(--soft); }
+.room__bench { grid-column: 1 / 9; grid-row: 1 / 3; margin-top: clamp(-22rem, -21vw, -9rem); }
+.room__bench .frame { aspect-ratio: 3 / 2; }
+.room__bench figcaption { padding-inline-start: var(--gutter); }
+.room__words { grid-column: 9 / 13; grid-row: 1; padding: clamp(3rem, 5vw, 5rem) 0 0 clamp(0.5rem, 1.6vw, 2rem); }
+.room__drawer { grid-column: 9 / 13; grid-row: 2 / 4; margin: clamp(3rem, 5vw, 5rem) 0 0 clamp(0.5rem, 1.6vw, 2rem); }
+.room__drawer .frame { aspect-ratio: 4 / 5; }
+.room__light { grid-column: 1 / 8; grid-row: 3; align-self: end; max-width: 17em; padding: 4rem 0 2.4rem var(--gutter); font-size: clamp(1.625rem, 1rem + 1.7vw, 2.75rem); line-height: 1.12; letter-spacing: -0.04em; font-weight: 500; color: var(--ink); text-wrap: balance; }
+
+/* ── Questions, in the shade ── */
+.asked { display: grid; grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); background: var(--sky); }
+.asked__photo { height: 100%; min-height: 40rem; }
+.asked__body { padding: clamp(4rem, 7vw, 7rem) var(--gutter) clamp(4rem, 7vw, 7rem) clamp(2rem, 7vw, 8rem); }
+.asked dl { margin-top: clamp(2rem, 4vw, 3.5rem); display: grid; gap: 2.25rem; }
+.asked dt { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.asked dd { margin-top: 0.5rem; max-width: 60ch; font-size: 1.0625rem; }
+
+/* ── Book: the wall in the evening ── */
+.book { position: relative; padding: clamp(5rem, 9vw, 9rem) var(--gutter) clamp(6rem, 11vw, 12rem); background: var(--ink); color: var(--on-dark); overflow: hidden; }
+.book .big { color: var(--on-dark); max-width: 8em; }
+.book .em { color: var(--accent-light); }
+.book__words > p { margin-top: 1.5rem; max-width: 40ch; font-size: 1.125rem; }
+.book__words > .book__last { margin-top: 0.25rem; color: var(--on-dark-muted); }
+/* A window's light: four panes, soft at the edges, sloping. The words stand upright on it, as they do on the first screen. */
+.panes { --slope: 5deg; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.1rem; margin-top: clamp(3.5rem, 8vw, 8rem); transform: skewY(calc(-1 * var(--slope))); transform-origin: 0 100%; }
+.pane a { position: relative; display: block; height: 100%; color: var(--on-accent); text-decoration: none; isolation: isolate; }
+.pane a::before, .pane a::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--accent); filter: blur(3px); }
+.pane a::after { background: #fff; opacity: 0; transition: opacity 0.5s var(--ease); }
+.pane a:hover::after, .pane a:focus-visible::after { opacity: 0.5; }
+.pane__in { display: flex; flex-direction: column; gap: 1.5rem; height: 100%; min-height: clamp(13rem, 19vw, 19rem); padding: 1.75rem clamp(1.25rem, 2.2vw, 2.25rem) clamp(2.5rem, 4.5vw, 4.5rem); transform: skewY(var(--slope)); transform-origin: 0 50%; }
+.pane__label { font-size: clamp(2rem, 1rem + 2.5vw, 4rem); line-height: 1; letter-spacing: -0.05em; font-weight: 500; text-wrap: balance; }
+.pane__what { display: grid; margin-top: auto; font-size: 1.0625rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.pane__what b { font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.book__instead { margin-top: 3rem; max-width: 40rem; }
+
+/* ── Visit ── */
+.visit { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); background: var(--paper); }
+.visit__words { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: space-between; gap: 3rem 2.5rem; padding: clamp(5rem, 9vw, 9rem) clamp(2rem, 5vw, 5rem) clamp(4rem, 7vw, 7rem) var(--gutter); }
+.visit__words .big { grid-column: 1 / -1; }
+.visit__photo { height: 100%; min-height: 42rem; }
+.visit__find > p { margin-top: 1.25rem; max-width: 36ch; }
+.contact__lines { display: grid; gap: 0.1rem; font-size: 1.125rem; color: var(--ink); }
+.contact__lines a, .contact__directions { justify-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.contact__directions { margin-top: 0.25rem; font-weight: 600; color: var(--ink); }
+.contact__sample { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
+.open-status { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; font-weight: 600; color: var(--ink); }
+.open-status__dot { width: 0.7rem; height: 0.7rem; background: var(--sky); box-shadow: inset 0 0 0 1px var(--ink); }
+.open-status[data-open='true'] .open-status__dot { background: var(--accent); }
+.hours { font-variant-numeric: tabular-nums; }
+.hours__row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--line); }
+.hours__row.is-today { color: var(--ink); font-weight: 600; }
+.hours-changes { margin-top: 1.25rem; font-size: 0.9375rem; }
+.hours-changes h4 { font-weight: 600; color: var(--ink); }
+.hours-changes li { display: flex; justify-content: space-between; gap: 1rem; }
+
+/* ── Footer ── */
+.foot { padding: clamp(3.5rem, 7vw, 7rem) var(--gutter) 2.5rem; background: var(--paper); border-top: 1px solid var(--ink); }
+.foot__line { font-size: clamp(2rem, 1.2rem + 2.9vw, 4rem); letter-spacing: -0.045em; line-height: 1.05; font-weight: 500; }
+.foot__line a { text-underline-offset: 0.12em; text-decoration-thickness: 0.05em; }
+.foot nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin-top: clamp(2.5rem, 5vw, 5rem); }
+.foot nav a { display: block; padding: 0.6rem 0; text-decoration: none; color: var(--ink); font-weight: 500; }
+.foot nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.foot__small { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.75rem; margin-top: 1rem; font-size: 0.9375rem; color: var(--muted); }
+.foot__small a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* ── Wide: the ruler lies down ── */
+@media (min-width: 900px) {
+  .ruler { position: relative; width: 82%; margin-top: clamp(16rem, 21vw, 20rem); padding-bottom: 18rem; }
+  .ruler__bar { height: 5.5rem; }
+  .ruler__bar i { left: calc(var(--at) * 100%); bottom: 0; width: 1px; height: 34%; }
+  .ruler__bar i[data-five] { height: 66%; }
+  .ruler__shade { inset-block: 0; left: calc(var(--from) * 100%); width: calc((var(--to) - var(--from)) * 100%); }
+  .moment { position: absolute; left: calc(var(--at) * 100%); padding-inline-start: 0.9rem; border-inline-start: 1px solid var(--ink); width: min(19rem, 31%); }
+  .moment[data-side='down'] { top: 5.5rem; padding-top: 1.75rem; }
+  .moment[data-side='up'] { bottom: calc(5.5rem + 18rem); padding-bottom: 1.75rem; }
+  .moment__n { font-size: clamp(3.5rem, 5.4vw, 5.75rem); margin-bottom: 1rem; }
+  .moment--end { width: 16vw; }
+  .ruler__key { position: absolute; left: calc(100% * 15 / 45 + 1rem); bottom: 0; }
+}
+
+/* A small laptop or a tablet on its side: address and hours share one column. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .visit__words { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .visit__photo img { object-position: 66% 50%; }
+}
+
+/* ── Narrow ── */
+@media (max-width: 1099px) {
+  .top__nav { display: none; }
+  .top__menu { display: block; margin-inline-start: auto; align-self: stretch; padding: 0 1.25rem; border: 0; background: none; font-weight: 600; }
+  .top__book { margin-inline-start: 0; }
+  .menu ul { padding: 0.5rem var(--gutter) 1.25rem; }
+  .menu a { display: block; padding: 0.7rem 0; font-family: var(--font-display); font-size: 1.75rem; letter-spacing: -0.04em; font-weight: 500; text-decoration: none; color: var(--ink); border-top: 1px solid var(--line); }
+  .menu li:first-child a { border-top: 0; }
+}
+@media (max-width: 899px) {
+  .ruler { position: relative; margin-top: 3.5rem; padding-inline-start: 4.25rem; --minute: 1.6rem; }
+  .ruler__bar { position: absolute; inset: 0 auto auto 0; width: 3.25rem; height: calc(var(--total) * var(--minute)); }
+  .ruler__bar i { top: calc(var(--at) * 100%); right: 0; height: 1px; width: 34%; }
+  .ruler__bar i[data-five] { width: 66%; }
+  .ruler__shade { inset-inline: 0; top: calc(var(--from) * 100%); height: calc((var(--to) - var(--from)) * 100%); }
+  .ruler__moments { position: relative; height: calc(var(--total) * var(--minute) + 3rem); }
+  .moment { position: absolute; top: calc(var(--at) * var(--total) * var(--minute)); inset-inline: 0; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); border-top: 1px solid var(--ink); padding-top: 0.6rem; }
+  .moment__n { grid-row: 1 / 3; font-size: 2.25rem; }
+  .moment__title { align-self: start; }
+  .ruler__key { margin-top: 1rem; margin-inline-start: -4.25rem; }
+
+  .fee { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.35rem; padding-block: 1.25rem 1.4rem; }
+  .fee__price { font-size: clamp(4.25rem, 20vw, 8rem); }
+  .fee__length { align-self: end; justify-self: end; padding-bottom: 0.35rem; }
+  .fee__what { grid-column: 1; grid-row: 2; }
+  .fee__book { grid-column: 2; grid-row: 2; align-self: end; }
+
+  .room { display: block; padding-inline: var(--gutter); }
+  .room__bench { margin-inline: calc(var(--gutter) * -1); }
+  .room__words { padding: 3.5rem 0 0; }
+  .room__drawer { width: 68%; margin: 3.5rem calc(var(--gutter) * -1) 0 auto; }
+  .asked { display: block; }
+  .asked__photo { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .asked__body { padding-inline: var(--gutter); }
+  .room__light { max-width: 15em; padding: 3.5rem 0 0; }
+  .visit { display: flex; flex-direction: column-reverse; }
+  .visit__photo { height: auto; min-height: 0; aspect-ratio: 4 / 5; }
+  .visit__words { padding-inline: var(--gutter); }
+}
+/* Between phone and desktop the price board keeps its big figures on the left. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .fee { grid-template-columns: 34% minmax(0, 1fr) auto; row-gap: 0.25rem; }
+  .fee__price { grid-row: 1 / 3; font-size: clamp(4.5rem, 12.5vw, 7rem); }
+  .fee__what { grid-column: 2; grid-row: 1 / 3; }
+  .fee__length { grid-column: 3; grid-row: 1; }
+  .fee__book { grid-column: 3; grid-row: 2; }
+  .visit__photo { aspect-ratio: 1; }
+}
+@media (max-width: 599px) {
+  .panes { grid-template-columns: minmax(0, 1fr); --slope: 4deg; }
+  .pane__in { min-height: 11.5rem; padding-bottom: 2.25rem; }
+  :root { --head: 3.75rem; }
+  .top__name { font-size: 1.1875rem; }
+  .top__menu { padding-inline: 0.75rem; font-size: 0.9375rem; }
+  .top__book { padding-inline: 1rem; font-size: 0.9375rem; }
+  .next { flex-wrap: wrap; }
+  .next__label { flex-basis: 100%; font-size: 1rem; }
+  .visit__words { grid-template-columns: minmax(0, 1fr); }
+}
+/* The tall photo: wall above, chair below. Same query as TALL in RoomScene.tsx and the preload in index.html. */
+@media (max-width: 799px), (max-aspect-ratio: 1/1) {
+  .scene { --wall: url('/light/room-tall-wall.webp'); --shape: 0.5625; }
+  .scene.is-own-wide { --wall: url('/light/room-tall-wall.webp'); }
+  .scene.is-own-tall { --wall: linear-gradient(#000 55%, #0000 72%); }
+  .scene--front { display: none; }
+  .hero { min-height: max(40rem, var(--screen)); --photo: max(var(--screen), 177.8vw); }
+  /* Squarer screens crop a little floor as well as wall, so the lamp hangs lower and the headline can be larger. */
+  .scene__room { right: calc((100cqw - max(100cqw, 100cqh * var(--shape))) * 0.55); bottom: calc(-0.32 * max(0px, 177.8cqw - 100cqh)); }
+  .daylight--page .daylight__throw { --from: 52cqw; --reach: 60cqw; width: 78cqw; }
+  .daylight--page .daylight__warmth { --lit: calc(var(--sun-warm) * 0.15); }
+  .scene .daylight__throw { --from: 12cqw; --reach: 14cqw; --drop: 4cqh; top: 11cqh; width: 62cqw; height: 42cqh; }
+  .hero__wall { justify-content: flex-start; padding: calc(var(--head) + 1.25rem) var(--gutter) 0; }
+  /* As wide as the wall allows, and never so tall that the text reaches the lamp (68% of the screen less 18% of the photo). */
+  .hero__title { font-size: clamp(3.25rem, min(18.4vw, (0.68 * var(--screen) - 0.182 * var(--photo) - 11.25rem) / 2.64), 11rem); }
+}
+
+/* An iPhone with Safari's bars showing: the same first screen, tighter, so Book stands in it. */
+@media (max-width: 767px) and (max-height: 740px) {
+  .hero { min-height: max(36rem, var(--screen)); }
+  .hero__wall { padding-top: calc(var(--head) + 0.25rem); }
+  .hero__title { font-size: 3rem; }
+  .hero__intro { margin-top: 0.875rem; font-size: 1rem; }
+}
+
+/* ── The booking window ── (booking.css owns its layout; this is only what makes it ours) */
+.sheet .done__mark { border-radius: 0; background: none; isolation: isolate; }
+.sheet .done__mark::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--accent); transform: skewY(-9deg); filter: blur(1px); }
