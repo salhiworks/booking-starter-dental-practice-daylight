@@ -356,3 +356,11 @@ a:hover > .arrow, a:hover .next__go .arrow, .next:hover .arrow { transform: tran
     background: linear-gradient(#dce2e8 8rem, transparent 0);
   }
 }
+
+/* Long business names: src/lib/nameFit.ts marks them on <html>, and each takes the room this header really has. Short names stay as drawn. */
+[data-name] .top__name { line-height: 1.1; }
+[data-name='long'] .top__name { font-size: clamp(0.9375rem, 4.36vw, 1.03125rem); }
+@media (min-width: 768px) {
+  [data-name] .top__name { flex-shrink: 1000; min-width: min-content; white-space: normal; text-wrap: balance; }
+  [data-name='long'] .top__name { font-size: 1.15625rem; }
+}
